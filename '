@@ -1,0 +1,52 @@
+use std::env;
+use std::fs;
+use std::path::Path;
+use std::path::PathBuf;
+use std::error::Error;
+
+
+
+
+// <run> <destination file> <source directory or file>
+fn main()  -> Result<(), Box<dyn Error>>{
+    let args: Vec<String> = env::args().collect();
+    if args.len() < 3 {
+        println!("Not enough args submitted");
+        return Err("Not enough args submitted".into());
+    }
+    let cwd = Path::new(&args[0]);
+    let destination_file = &args[1];
+    let source = &args[2];
+
+    let path = cwd.join(source);
+    if !fs::exists(&path)? {
+        return Err("source path does not exist".into());
+    }
+    let content = compress(path)?;
+    fs::write(destination_file, content)?;
+
+    return Ok(());
+}
+
+fn compress(path: PathBuf) -> Result<String, Box<dyn Error>>{
+    // --snip--
+    // println!("In file {file_path}");
+    let mut contents = String::from("");
+    if path.is_dir(){
+        let mut dir_content = String::from("");
+        for ls in fs::read_dir(&path)?{
+            let ls = ls?;
+            let ls_path = ls.path();
+            let child_content = compress(ls_path)?;
+            dir_content = dir_content + &*child_content
+        }
+        contents = contents + dir_content
+    }
+    let contents = fs::read_to_string(path)
+        .expect("Should have been able to read the file");
+    return contents
+
+    println!("With text:\n{contents}");
+    let compressed = String::from("");
+    return compressed;
+}
